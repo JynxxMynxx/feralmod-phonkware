@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "feralmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+    "client": ["ContainerTooltipMixin", "TooltipScrollMixin", "ClientPlayerInteractionManagerMixin", "EntityPacketAccessor", "HeadYawPacketAccessor", "StatusPacketAccessor", "FocusMixin", "FocusPauseMixin", "FocusKeyboardMixin", "FocusMouseMixin", "SmartInvMouseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

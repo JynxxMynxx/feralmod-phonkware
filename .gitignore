@@ -1,0 +1,14 @@
+.gradle/
+build/
+run/
+runs/
+.idea/
+*.iml
+.vscode/
+logs/
+crash-reports/
+*.log
+.DS_Store
+local.properties
+libs/
+verification/smoke-run/

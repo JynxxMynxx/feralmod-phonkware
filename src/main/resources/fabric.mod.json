@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "feralmod",
+  "version": "${version}",
+  "name": "FeralMod for Phonkware",
+  "description": "Phonkware addon: Cover/Lighting spawnproofing, enchantment previews, encounter logging, focus guard, Smart Autolog and experimental Smart Inv. Uses Phonkware's shared packet budget.",
+  "authors": ["Feralmod"],
+  "contact": {
+    "sources": "https://github.com/JynxxMynxx/feralmod-phonkware",
+    "issues": "https://github.com/JynxxMynxx/feralmod-phonkware/issues"
+  },
+  "environment": "client",
+  "entrypoints": {"phonkware:addon": ["feralmod.Feralmod"]},
+  "mixins": ["feralmod.mixins.json"],
+  "depends": {"java": ">=21", "minecraft": "1.21.11", "fabricloader": ">=0.18.4", "fabric-api": "*", "oyvey": ">=0.1.1"},
+  "breaks": {"meteor-client": "*"}
+}

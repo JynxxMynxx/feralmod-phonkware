@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"feralmod_smoke","version":"1","environment":"client","entrypoints":{"client":["feralmod.verification.AddonSmoke"]}}

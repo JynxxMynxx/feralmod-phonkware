@@ -1,0 +1,14 @@
+gradle.projectsEvaluated {
+    def p = gradle.rootProject
+    def smoke = p.sourceSets.create('smoke')
+    smoke.compileClasspath += p.sourceSets.main.compileClasspath + p.sourceSets.main.output
+    smoke.runtimeClasspath += p.sourceSets.main.runtimeClasspath + smoke.output
+    p.loom.mods.create('feralmod_smoke') { sourceSet smoke }
+    p.loom.runs.named('client') { runDir 'verification/smoke-run' }
+    p.tasks.named('runClient') {
+        dependsOn smoke.classesTaskName
+        classpath += smoke.output
+        args '--width', '960', '--height', '540', '--username', 'AddonSmoke'
+        systemProperty 'fabric.addMods', smoke.output.resourcesDir.absolutePath
+    }
+}

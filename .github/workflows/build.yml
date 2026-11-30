@@ -1,0 +1,33 @@
+name: Build addon
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Download released Phonkware dependency and extract development libraries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory libs/runtime -Force | Out-Null
+          Invoke-WebRequest 'https://github.com/axziom3/Phonkware/releases/download/v0.1.1/Phonkware.jar' -OutFile libs/Phonkware.jar
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path libs/Phonkware.jar))
+          try {
+            foreach ($entry in $zip.Entries) {
+              if ($entry.FullName -like 'META-INF/jars/*.jar' -and $entry.Name -notlike 'baritone*') {
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path (Resolve-Path libs/runtime) $entry.Name), $true)
+              }
+            }
+          } finally { $zip.Dispose() }
+      - run: .\gradlew.bat build --no-daemon --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feralmod-phonkware
+          path: build/release/*.jar
