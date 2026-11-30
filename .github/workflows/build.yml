@@ -5,18 +5,31 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      PHONKWARE_READ_TOKEN: ${{ secrets.PHONKWARE_READ_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Explain private dependency access
+        if: env.PHONKWARE_READ_TOKEN == ''
+        run: Write-Output '::notice::Build skipped. Set PHONKWARE_READ_TOKEN to a token with read access to axziom3/Phonkware. Local builds remain available with an authorized Phonkware.jar.'
       - uses: actions/setup-java@v4
+        if: env.PHONKWARE_READ_TOKEN != ''
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        if: env.PHONKWARE_READ_TOKEN != ''
       - name: Download released Phonkware dependency and extract development libraries
+        if: env.PHONKWARE_READ_TOKEN != ''
         shell: pwsh
         run: |
           New-Item -ItemType Directory libs/runtime -Force | Out-Null
-          Invoke-WebRequest 'https://github.com/axziom3/Phonkware/releases/download/v0.1.1/Phonkware.jar' -OutFile libs/Phonkware.jar
+          $headers = @{ Authorization = "Bearer $env:PHONKWARE_READ_TOKEN"; Accept = 'application/vnd.github+json' }
+          $release = Invoke-RestMethod 'https://api.github.com/repos/axziom3/Phonkware/releases/tags/v0.1.1' -Headers $headers
+          $asset = $release.assets | Where-Object name -EQ 'Phonkware.jar'
+          if (!$asset) { throw 'Phonkware release asset missing' }
+          $headers.Accept = 'application/octet-stream'
+          Invoke-WebRequest $asset.url -Headers $headers -OutFile libs/Phonkware.jar
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path libs/Phonkware.jar))
           try {
@@ -27,7 +40,9 @@ jobs:
             }
           } finally { $zip.Dispose() }
       - run: .\gradlew.bat build --no-daemon --console=plain
+        if: env.PHONKWARE_READ_TOKEN != ''
       - uses: actions/upload-artifact@v4
+        if: env.PHONKWARE_READ_TOKEN != ''
         with:
           name: feralmod-phonkware
           path: build/release/*.jar

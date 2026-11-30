@@ -70,6 +70,10 @@ No inventory restocking, underwater mode or exact optimal light packing is provi
 Build the sibling Phonkware project first, copy its `build/libs/Phonkware.jar` to
 this project's `libs/Phonkware.jar`, then run `./gradlew.bat clean build` here.
 Alternatively download `Phonkware.jar` from the linked v0.1.1 release into `libs/`.
+Phonkware is currently a private repository: its release requires authorized access.
+Hosted builds require a repository secret named `PHONKWARE_READ_TOKEN` with read-only
+contents access to `axziom3/Phonkware`. Without it, CI reports the build as skipped;
+it does not claim verification. No account credentials are included in this repository.
 On Windows, `./build-release.ps1 -PhonkwarePath 'C:\path\to\Phonkware'` performs
 the sequential host/dependency/addon build. The default is a sibling `Phonkware` checkout.
 For the development startup check, it also extracts Phonkware's nested runtime libraries
